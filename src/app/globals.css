@@ -1,0 +1,233 @@
+@import "tailwindcss";
+
+@theme {
+  --color-noir: #0b0a09;
+  --color-noir-2: #141210;
+  --color-noir-3: #1d1a17;
+  --color-ivory: #f3efe7;
+  --color-bone: #e7e0d3;
+  --color-paper: #faf8f3;
+  --color-smoke: #8b857c;
+  --color-ash: #5e5952;
+  --color-brass: #b08f5e;
+  --color-brass-soft: #cfb68c;
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-jost), "Jost", system-ui, sans-serif;
+
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(-0.6deg); }
+    50% { transform: translate3d(0, -14px, 0) rotate(0.6deg); }
+  }
+}
+
+:root {
+  color-scheme: light;
+  --header-h: 72px;
+  --header-total: 108px;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  overflow-x: clip;
+  background: var(--color-ivory);
+  color: var(--color-noir);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 350;
+}
+
+::selection {
+  background: var(--color-noir);
+  color: var(--color-ivory);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Film grain ------------------------------------------------------------- */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  animation: grain 1.2s steps(4) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-1%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Typographic utilities ------------------------------------------------- */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+}
+
+@utility link-line {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.6s var(--ease-lux);
+  }
+  &:hover::after,
+  &:focus-visible::after,
+  &[aria-current="page"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* Buttons: sharp, quiet, with an ink fill that rises on hover */
+@utility btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0 2rem;
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.5s var(--ease-lux);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: currentColor;
+    transform: translateY(101%);
+    transition: transform 0.6s var(--ease-lux);
+  }
+  &:disabled { opacity: 0.4; cursor: not-allowed; }
+}
+
+.btn-ink { background: var(--color-noir); color: var(--color-ivory); border-color: var(--color-noir); }
+.btn-ink::before { background: var(--color-brass); }
+.btn-ink:hover:not(:disabled)::before { transform: translateY(0); }
+
+.btn-ghost-dark { color: var(--color-ivory); }
+.btn-ghost-dark::before { background: var(--color-ivory); }
+.btn-ghost-dark:hover { color: var(--color-noir); }
+.btn-ghost-dark:hover::before { transform: translateY(0); }
+
+.btn-ghost-light { color: var(--color-noir); }
+.btn-ghost-light::before { background: var(--color-noir); }
+.btn-ghost-light:hover { color: var(--color-ivory); }
+.btn-ghost-light:hover::before { transform: translateY(0); }
+
+/* Product visual stage */
+.stage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 50% at 50% 42%, color-mix(in srgb, var(--glow) 55%, transparent), transparent 70%),
+    radial-gradient(120% 80% at 50% 120%, rgba(0, 0, 0, 0.55), transparent 60%);
+  z-index: -1;
+}
+.stage-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.16) 50%, transparent 60%);
+  transform: translateX(-60%);
+  transition: transform 1.2s var(--ease-lux);
+  pointer-events: none;
+}
+.group:hover .stage-sheen::after { transform: translateX(60%); }
+
+/* Inputs */
+.field {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  padding: 0.85rem 0;
+  font-size: 15px;
+  border-radius: 0;
+  transition: border-color 0.4s var(--ease-lux);
+}
+.field:focus { outline: none; border-color: currentColor; }
+.field::placeholder { color: var(--color-smoke); }
+.field[aria-invalid="true"] { border-color: #a4473a; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Page enter: pure CSS so content is painted without waiting for JS */
+.page-enter {
+  animation: page-enter 0.9s var(--ease-lux) both;
+}
+@keyframes page-enter {
+  from { opacity: 0.001; }
+  to { opacity: 1; }
+}
